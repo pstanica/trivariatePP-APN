@@ -12,8 +12,9 @@ This file verifies:
      (Theorem: irreducibility for prime d)
   3. Bad extension degrees = multiples of 35, i.e. m ≡ 0 (mod 35)
   4. Explicit density δ = 6/7 (Corollary: density formula)
-  5. All 11 good parameters give pairwise CCZ-inequivalent APN permutations
-     (Theorem: resolution of Open Problem)
+  5. Restricted diagonal-parameter invariant (NOT a CCZ invariant),
+     together with independently verified F_32-linear equivalence witnesses.
+     No conclusion of CCZ-inequivalence follows from diagonal non-equivalence.
   6. General density formula δ = |R_good|/|R_adm| via inclusion-exclusion,
      and the CRT product formula δ = ∏(1 - 1/e_j) when gcd(e_j, 2i)=1
 """
@@ -120,27 +121,90 @@ def bad_extension_degrees(E, r):
     return is_bad
 
 
-# ─── Section 4: CCZ-inequivalence check ──────────────────────────────────────
+# ─── Section 4: diagonal test and full-matrix witnesses ──────────────────────
 
-def pairwise_ccz_inequivalent(good_a_list, q, r):
-    """
-    For the family G_a, check pairwise diagonal non-equivalence:
-      G_a ~_diag G_b  iff  a^d = b^d  (TrivariateAPN Thm 5.2)
-    where d = q^2+q+1.
-    When gcd(d, 2^r - 1) = 1, the map a -> a^d is a bijection, so
-    all parameters are pairwise inequivalent.
+def diagonal_parameter_test(good_a_list, q, r):
+    """Report ONLY the scalar-power parameter separation.
 
-    Returns:
-      bijective  : bool  -- whether a -> a^d is a bijection on F_{2^r}^*
-      inequiv_pairs : int -- number of inequivalent pairs (= C(n,2) if bijective)
+    This is a restricted diagonal test, not a CCZ classification.  A general
+    K-linear input/output change of basis need not be diagonal.  In
+    particular, non-diagonal equivalences below identify distinct parameters.
     """
-    d        = q * q + q + 1
-    Fstar_n  = 2 ** r - 1
-    g        = gcd(d, Fstar_n)
-    bijective = (g == 1)
-    n = len(good_a_list)
-    # Under Shi et al. Thm 8 (m > 4, m != 6, 7 ∤ m), diagonal => CCZ inequiv.
-    return bijective, n * (n - 1) // 2, g
+    d = q*q + q + 1
+    g = gcd(d, (1 << r)-1)
+    return g == 1, len(good_a_list)*(len(good_a_list)-1)//2, g
+
+
+def verify_F32_linear_witnesses():
+    """Exhaustively verify two non-diagonal K-linear equivalences in F_32^3.
+
+    Field encoding uses F_2[t]/(t^5+t^2+1), t represented by integer 2.
+    The matrices use columns as input coefficients; see matvec below.
+    Both maps are homogeneous quadratic, so checking all 32^3 input tuples
+    proves the exact function identities without relying on numerical CCZ
+    invariants or an equivalence search.
+    """
+    mod = 0x25
+    def mul(x,y):
+        z = 0
+        while y:
+            if y & 1: z ^= x
+            y >>= 1
+            x <<= 1
+            if x & 32: x ^= mod
+        return z
+    def pow2(x): return mul(x,x)
+    def matvec(M,v):
+        return tuple(mul(M[j][0],v[0]) ^ mul(M[j][1],v[1]) ^ mul(M[j][2],v[2]) for j in range(3))
+    def G(a,v):
+        x,y,z=v; X,Y,Z=pow2(x),pow2(y),pow2(z)
+        return (mul(X,x)^mul(a,mul(X,z))^mul(y,Z),
+                mul(X,z)^mul(Y,y),
+                mul(x,Y)^mul(a,mul(Y,z))^mul(Z,z))
+    def H(a,v):
+        x,y,z=v; X,Y,Z=pow2(x),pow2(y),pow2(z)
+        return (mul(X,x)^mul(a,mul(x,Y))^mul(y,Z),
+                mul(x,Y)^mul(Z,z),
+                mul(X,z)^mul(Y,y)^mul(a,mul(Y,z)))
+    # Matrices L,P satisfy H_9(Lx) = P G_1(x).
+    LH=((22,1,10),(7,21,1),(1,21,29))
+    PH=((1,22,5),(7,12,13),(17,1,24))
+    # Matrices L,P satisfy G_8(Lx) = P G_1(x).
+    LG=((30,12,31),(18,19,8),(10,9,2))
+    PG=((1,4,16),(25,24,27),(2,6,1))
+    cases=[('H_9(Lx)=P G_1(x)',H,9,LH,PH),
+           ('G_8(Lx)=P G_1(x)',G,8,LG,PG)]
+    for name,F,a,L,P in cases:
+        for x in range(32):
+            for y in range(32):
+                for z in range(32):
+                    v=(x,y,z)
+                    if F(a,matvec(L,v))!=matvec(P,G(1,v)):
+                        raise AssertionError((name,v))
+        print('VERIFIED:',name,'for all 32^3 inputs')
+    # Check invertibility independently via Gaussian elimination over F_32.
+    def rank(M):
+        rows=[list(row) for row in M]
+        piv=0
+        for col in range(3):
+            ix=next((r for r in range(piv,3) if rows[r][col]),None)
+            if ix is None:continue
+            rows[ix],rows[piv]=rows[piv],rows[ix]
+            for r in range(3):
+                if r!=piv and rows[r][col]:
+                    c=rows[r][col];d=rows[piv][col]
+                    for k in range(col,3):
+                        rows[r][k]^=mul(c,mul(rows[piv][k],inverse(d)))
+            piv+=1
+        return piv
+    def inverse(x):
+        if not x:raise ZeroDivisionError()
+        z=1
+        for _ in range(30): z=mul(z,x)
+        return z
+    for M in (LH,PH,LG,PG):
+        assert rank(M)==3, 'witness matrix not invertible'
+    print('VERIFIED: all four witness matrices are invertible over F_32')
 
 
 # ─── Main Computation ─────────────────────────────────────────────────────────
@@ -225,28 +289,21 @@ if __name__ == "__main__":
         vals = [r * (u + M * k) for k in range(5)]
         print(f"  t ≡ {u:>2} (mod {M}):  m = {vals[0]}, {vals[1]}, {vals[2]}, ...")
 
-    # ── Step 5: CCZ-inequivalence ──────────────────────────────────────────────
+    # ── Step 5: restricted diagonal parameter test / full linear witnesses ──
     print(f"\n{'─'*70}")
-    print("CCZ-INEQUIVALENCE  (all 11 good parameters)")
+    print('DIAGONAL PARAMETER TEST (NOT A CCZ-INEQUIVALENCE TEST)')
     print(f"{'─'*70}")
-    bij, n_pairs, g = pairwise_ccz_inequivalent(good_a, q, r)
-    print(f"d = {d},  |F_{{2^{r}}}^*| = {2**r - 1},  gcd(d, |F*|) = {g}")
-    print(f"Map a ↦ a^{d} is a bijection on F_{{2^{r}}}^*: {bij}")
-    print()
-    if bij:
-        print(f"By TrivariateAPN Thm 5.2: G_a ~_diag G_b  iff  a^{d} = b^{d}  iff  a = b.")
-        print(f"=> All {len(good_a)} good parameters give pairwise diagonally inequivalent G_a.")
-        print()
-        print(f"Shi et al. Thm 8 conditions for m={r}: m>4 ✓, m≠6 ✓, 7∤m ✓")
-        print(f"=> Diagonal inequivalence implies CCZ-inequivalence.")
-        print()
-        print(f"Total pairwise CCZ-inequivalent pairs: C({len(good_a)},2) = {n_pairs}")
-        print()
-        print("RESOLUTION OF OPEN PROBLEM:")
-        print(f"  Taking any 3 of the {len(good_a)} good parameters (e.g., a=1,8,9),")
-        print(f"  the maps G_{{a_1}}, G_{{a_2}}, G_{{a_3}} are pairwise CCZ-inequivalent,")
-        print(f"  each is APN on infinitely many extensions (all m with 5|m, 35∤m),")
-        print(f"  and the same holds for H_{{a_j}}. Moreover, no G_a ~ H_b (TrivariateAPN Thm 5.3).")
+    bij, n_pairs, g = diagonal_parameter_test(good_a, q, r)
+    print(f'gcd(q^2+q+1, 2^{r}-1) = {g}')
+    print(f'The power map a -> a^(q^2+q+1) is injective: {bij}')
+    print('Distinct power invariants separate parameters only under the')
+    print('restricted diagonal transformations for which the formula applies.')
+    print('They do NOT imply CCZ-inequivalence or general K-linear inequivalence.')
+    if q == 2 and r == 5:
+        verify_F32_linear_witnesses()
+        print('Hence distinct parameters 1 and 8 are K-linearly/CCZ-equivalent;')
+        print('furthermore G_1 and H_9 are K-linearly/CCZ-equivalent.')
+        print('No count of full CCZ classes is inferred from this computation.')
 
     # ── General density table ──────────────────────────────────────────────────
     print(f"\n{'─'*70}")
