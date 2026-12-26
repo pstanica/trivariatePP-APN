@@ -1,0 +1,14 @@
+r=1, i=1, triples=4: X^3+X+1=1, X^3+X^2+1=1, exact degree per class=1, Frobenius orbits=1
+r=2, i=1, triples=48: X^3+X+1=9, X^3+X^2+1=9, exact degree per class=8, Frobenius orbits=4
+r=3, i=1, triples=448: X^3+X+1=73, X^3+X^2+1=73, exact degree per class=72, Frobenius orbits=24
+r=3, i=2, triples=448: X^3+X+1=73, X^3+X^2+1=73, exact degree per class=72, Frobenius orbits=24
+r=4, i=1, triples=3840: X^3+X+1=585, X^3+X^2+1=585, exact degree per class=576, Frobenius orbits=144
+r=4, i=3, triples=3840: X^3+X+1=585, X^3+X^2+1=585, exact degree per class=576, Frobenius orbits=144
+r=5, i=1, triples=31744: X^3+X+1=4681, X^3+X^2+1=4681, exact degree per class=4680, Frobenius orbits=936
+r=5, i=2, triples=31744: X^3+X+1=4681, X^3+X^2+1=4681, exact degree per class=4680, Frobenius orbits=936
+r=5, i=3, triples=31744: X^3+X+1=4681, X^3+X^2+1=4681, exact degree per class=4680, Frobenius orbits=936
+r=5, i=4, triples=31744: X^3+X+1=4681, X^3+X^2+1=4681, exact degree per class=4680, Frobenius orbits=936
+r=6, i=1, triples=258048: X^3+X+1=37449, X^3+X^2+1=37449, exact degree per class=37368, Frobenius orbits=6228
+  m=6 witness: B=[(0, 1, 1), (1, 0, 0), (0, 1, 0)], scalar zeta=14, 49 distinct commuting input matrices
+r=6, i=5, triples=258048: X^3+X+1=37449, X^3+X^2+1=37449, exact degree per class=37368, Frobenius orbits=6228
+  m=6 witness: B=[(0, 1, 1), (1, 0, 0), (0, 1, 0)], scalar zeta=14, 49 distinct commuting input matrices
