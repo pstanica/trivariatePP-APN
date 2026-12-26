@@ -1,0 +1,13 @@
+r=3, i=1, modulus=0xb, good d=1
+ representative (1, 0, 1) cubic coefficients (1, 0, 1, 1)
+ representative (1, 1, 0) cubic coefficients (1, 1, 0, 1)
+ verified 146 root-free triples and fixed equivalences
+r=3, i=7, modulus=0xb, good d=1
+ representative (1, 0, 1) cubic coefficients (1, 0, 1, 1)
+ representative (1, 1, 0) cubic coefficients (1, 1, 0, 1)
+ verified 146 root-free triples and fixed equivalences
+r=7, i=1, modulus=0x83, good d=2
+ representative (1, 0, 2) cubic coefficients (1, 1, 0, 1)
+ representative (1, 2, 0) cubic coefficients (1, 0, 1, 1)
+ triple (2, 1, 1) norm [[94, 103, 6], [103, 56, 65], [62, 54, 103]] cubic (1, 1, 0, 1) target (1, 0, 2) R [[16, 38, 68], [101, 4, 82], [69, 67, 28]]
+ triple (2, 3, 15) norm [[49, 84, 78], [26, 77, 25], [122, 77, 124]] cubic (1, 0, 1, 1) target (1, 2, 0) R [[59, 105, 21], [74, 123, 109], [57, 111, 8]]
